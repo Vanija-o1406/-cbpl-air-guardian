@@ -1,0 +1,16 @@
+{
+  "city": "Delhi",
+  "note": "Zone coordinates are real localities. The schools/hospitals counts are ILLUSTRATIVE placeholders - replace them with real counts (e.g. from OpenStreetMap) for a final submission. To change city, edit this file only.",
+  "zones": [
+    {"zone_id": "anand-vihar",  "name": "Anand Vihar",      "lat": 28.6469, "lng": 77.3160, "zone_type": "traffic",     "schools": 6, "hospitals": 2, "base_pm25": 55},
+    {"zone_id": "rohini",       "name": "Rohini",           "lat": 28.7380, "lng": 77.0822, "zone_type": "residential", "schools": 12, "hospitals": 3, "base_pm25": 38},
+    {"zone_id": "dwarka",       "name": "Dwarka",           "lat": 28.5921, "lng": 77.0460, "zone_type": "residential", "schools": 10, "hospitals": 4, "base_pm25": 34},
+    {"zone_id": "connaught",    "name": "Connaught Place",  "lat": 28.6315, "lng": 77.2167, "zone_type": "commercial",  "schools": 3, "hospitals": 3, "base_pm25": 42},
+    {"zone_id": "rk-puram",     "name": "R.K. Puram",       "lat": 28.5660, "lng": 77.1767, "zone_type": "residential", "schools": 8, "hospitals": 2, "base_pm25": 32},
+    {"zone_id": "okhla",        "name": "Okhla Industrial", "lat": 28.5355, "lng": 77.2710, "zone_type": "industrial",  "schools": 2, "hospitals": 1, "base_pm25": 52},
+    {"zone_id": "punjabi-bagh", "name": "Punjabi Bagh",     "lat": 28.6683, "lng": 77.1167, "zone_type": "residential", "schools": 9, "hospitals": 5, "base_pm25": 38},
+    {"zone_id": "jahangirpuri", "name": "Jahangirpuri",     "lat": 28.7330, "lng": 77.1700, "zone_type": "industrial",  "schools": 4, "hospitals": 1, "base_pm25": 55},
+    {"zone_id": "mundka",       "name": "Mundka Industrial","lat": 28.6827, "lng": 77.0305, "zone_type": "industrial",  "schools": 3, "hospitals": 1, "base_pm25": 50},
+    {"zone_id": "ito",          "name": "ITO Junction",     "lat": 28.6289, "lng": 77.2410, "zone_type": "traffic",     "schools": 2, "hospitals": 4, "base_pm25": 48}
+  ]
+}

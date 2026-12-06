@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AirGuardians - Urban Air Quality Command Center</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">&#9678;</span> AirGuardians <small id="city-name"></small></div>
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="overview">Command Overview</button>
+    <button class="tab" data-tab="forecast">Plume Forecast</button>
+    <button class="tab" data-tab="sim">Simulator &amp; Dispatch</button>
+    <button class="tab" data-tab="route">Clean-Route Portal</button>
+  </nav>
+  <div class="status">
+    <span id="mode-chip" class="chip">...</span>
+    <button id="btn-refresh" class="btn small" title="Fetch fresh data now">&#8635; Refresh</button>
+  </div>
+</header>
+
+<main>
+  <!-- ============ 1. OVERVIEW ============ -->
+  <section id="tab-overview" class="panel active">
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">City average AQI</div><div class="kpi-value" id="kpi-avg">-</div><div class="kpi-sub" id="kpi-avg-sub"></div></div>
+      <div class="kpi"><div class="kpi-label">Worst hotspot</div><div class="kpi-value" id="kpi-worst">-</div><div class="kpi-sub" id="kpi-worst-sub"></div></div>
+      <div class="kpi"><div class="kpi-label">Active alerts</div><div class="kpi-value" id="kpi-alerts">-</div><div class="kpi-sub" id="kpi-alerts-sub"></div></div>
+      <div class="kpi"><div class="kpi-label">Simulated incidents</div><div class="kpi-value" id="kpi-inc">-</div><div class="kpi-sub">running now</div></div>
+    </div>
+    <div class="split">
+      <div class="map-wrap"><div id="map-overview" class="map"></div><div class="legend" id="legend"></div></div>
+      <aside class="side">
+        <h3>Zones by AQI</h3>
+        <div id="zone-list" class="zone-list"></div>
+        <h3>Live event ticker <span class="dot" id="live-dot" title="stream status"></span></h3>
+        <ul id="ticker" class="ticker"></ul>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ 2. FORECAST ============ -->
+  <section id="tab-forecast" class="panel">
+    <div class="toolbar">
+      <span class="toolbar-label">Forecast horizon</span>
+      <div class="seg" id="horizon-seg">
+        <button data-h="0" class="active">Now</button><button data-h="1">+1 hr</button>
+        <button data-h="2">+2 hr</button><button data-h="3">+3 hr</button><button data-h="6">+6 hr</button>
+      </div>
+      <span class="hint">Wind carries pollution from hotspots toward downwind zones; circles show predicted AQI, shapes show the plume footprint.</span>
+    </div>
+    <div class="split">
+      <div class="map-wrap"><div id="map-forecast" class="map"></div></div>
+      <aside class="side">
+        <h3>Predicted risk (sensitive-zone weighted)</h3>
+        <table class="tbl" id="risk-table"><thead><tr><th>Zone</th><th>AQI</th><th>Risk</th><th>Main source</th></tr></thead><tbody></tbody></table>
+      </aside>
+    </div>
+    <div class="chart-card">
+      <div class="toolbar"><h3 style="margin:0">24-hour trend</h3>
+        <select id="trend-zone"></select>
+        <span class="hint">Orange markers = simulated readings.</span></div>
+      <div class="chart-box"><canvas id="trend-chart"></canvas></div>
+    </div>
+  </section>
+
+  <!-- ============ 3. SIMULATOR ============ -->
+  <section id="tab-sim" class="panel">
+    <div class="grid2">
+      <div class="card">
+        <h3>Incident simulator <small>(virtual sensors - no hardware)</small></h3>
+        <div class="form">
+          <label>Zone <select id="sim-zone"></select></label>
+          <label>Scenario <select id="sim-scenario"></select></label>
+          <div id="sim-desc" class="hint"></div>
+          <label>Severity <input type="range" id="sim-mag" min="0.5" max="2.5" step="0.1" value="1.2"> <output id="sim-mag-out">1.2x</output></label>
+          <label>Duration (minutes) <input type="number" id="sim-dur" min="1" max="720" value="60"></label>
+          <div class="row">
+            <button class="btn primary" id="btn-inject">&#9889; Inject incident</button>
+            <button class="btn" id="btn-suggest" title="Pick a spike zone whose downwind neighbour has many schools/hospitals">&#127919; Suggest demo zone</button>
+          </div>
+          <div id="sim-suggest" class="hint"></div>
+        </div>
+        <h4>Active incidents</h4>
+        <ul id="incident-list" class="list"></ul>
+        <div class="row">
+          <button class="btn" id="btn-clear-inc">End all incidents</button>
+          <button class="btn danger" id="btn-reset">Reset demo (clear + resolve all tickets)</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Mitigation rules <small>(editable)</small></h3>
+        <table class="tbl" id="rules-table"><thead><tr><th>On</th><th>Rule</th><th>Metric</th><th>Threshold</th><th></th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="toolbar"><h3 style="margin:0">Dispatch console</h3>
+        <div class="seg" id="ticket-filter">
+          <button data-f="OPEN" class="active">Open</button><button data-f="SIM">Simulated</button>
+          <button data-f="RESOLVED">Resolved</button><button data-f="ALL">All</button>
+        </div></div>
+      <table class="tbl" id="alerts-table"><thead><tr><th>#</th><th>Time</th><th>Zone</th><th>Severity</th><th>Action</th><th>Message / audience</th><th>Status</th><th></th></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <!-- ============ 4. ROUTE ============ -->
+  <section id="tab-route" class="panel">
+    <div class="toolbar">
+      <label>From <select id="route-from"></select></label>
+      <label>To <select id="route-to"></select></label>
+      <label>Mode <select id="route-mode"><option value="walking">Walking</option><option value="cycling">Cycling</option></select></label>
+      <label>Air at <select id="route-h"><option value="0">Now</option><option value="1">+1 hr</option><option value="3">+3 hr</option><option value="6">+6 hr</option></select></label>
+      <button class="btn primary" id="btn-route">Compare routes</button>
+      <span class="hint">Or click the map to set start (A) then destination (B).</span>
+    </div>
+    <div class="split">
+      <div class="map-wrap"><div id="map-route" class="map"></div></div>
+      <aside class="side" id="route-result">
+        <h3>Route comparison</h3>
+        <p class="hint">Choose two points and press <b>Compare routes</b>.</p>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
